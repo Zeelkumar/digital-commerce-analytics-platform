@@ -284,7 +284,19 @@ matched_item_revenue = fact_purchase_items[
     "item_revenue_usd"
 ].sum()
 
+# Signed amounts can offset each other, so also measure absolute discrepancies.
+item_totals = fact_purchase_items.groupby("transaction_id")["item_revenue_usd"].sum(min_count=1)
+order_totals = orders.set_index("transaction_id")["revenue_usd"]
+differences = (item_totals - order_totals.reindex(item_totals.index)).round(2)
+viewed_keys = set(fact_product_activity.loc[
+    fact_product_activity["view_item_rows"] > 0, "product_key"
+])
+sold_keys = set(fact_purchase_items["product_key"])
+
 quality = pd.DataFrame([
+    ("matched_orders_with_differences", int(differences.abs().ge(0.01).sum())),
+    ("sum_absolute_order_differences_usd", round(differences.abs().sum(), 2)),
+    ("viewed_and_sold_product_keys", len(viewed_keys & sold_keys)),
     ("source_product_event_rows", sum(event_counts.values())),
     ("source_purchase_item_rows", len(items)),
     ("matched_candidate_item_rows", len(matched)),
@@ -335,9 +347,44 @@ for fact in [fact_product_activity, fact_purchase_items]:
     )
 
 
+# Category reporting only. Keep raw IDs, paths and fact keys unchanged.
+def reporting_category(path):
+    parts = [x.strip() for x in str(path).split("/") if x.strip()]
+    if len(parts) > 1 and parts[0] in {"Home", "Lifestyle"}:
+        parts = parts[1:]
+    return parts[0] if parts else "Unknown"
+
+
+category_map = dim_product[["product_key", "product_category"]].copy()
+category_map["reporting_category"] = category_map["product_category"].map(
+    reporting_category
+)
+
+
+def summarize_categories(fact, metrics):
+    linked = fact.merge(category_map, on="product_key", how="left", validate="many_to_one")
+    if linked["reporting_category"].isna().any():
+        raise ValueError("Unmapped product key")
+    result = linked.groupby("reporting_category")[metrics].sum(min_count=1)
+    for metric in metrics:
+        if not np.isclose(result[metric].sum(), fact[metric].sum(), rtol=0, atol=0.01):
+            raise ValueError(f"Category aggregation changed {metric}")
+    return result
+
+
+category_summary = summarize_categories(
+    fact_product_activity, ["view_item_rows", "cart_item_rows"]
+).join(
+    summarize_categories(fact_purchase_items, ["quantity", "item_revenue_usd"]),
+    how="outer", validate="one_to_one"
+).reset_index()
+# Leave absent observations blank. No SKU-level conversion is inferred.
+
 # 10. Export tables
 tables = {
     "dim_product": dim_product,
+    "product_category_map": category_map,
+    "category_summary": category_summary,
     "fact_product_activity": fact_product_activity,
     "fact_purchase_items": fact_purchase_items,
     "product_quality_summary": quality

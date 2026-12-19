@@ -5,9 +5,10 @@ from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
-MODEL = Path("data/processed/model")
-EXPLORATION = Path("data/processed/exploration")
-OUTPUT = Path("reports/digital_commerce_report.xlsx")
+ROOT = Path(__file__).resolve().parents[1]
+MODEL = ROOT / "data/processed/model"
+EXPLORATION = ROOT / "data/processed/exploration"
+OUTPUT = ROOT / "reports/digital_commerce_report.xlsx"
 
 sessions = pd.read_csv(MODEL / "fact_sessions.csv")
 orders = pd.read_csv(MODEL / "fact_purchases.csv")

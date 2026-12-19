@@ -1,3 +1,37 @@
+### Revenue Coverage Investigation
+
+The dataset contains 92 session dates, of which 81 have
+validated orders.
+
+An investigation of the remaining 11 dates identified:
+
+- 386 sessions containing purchase events.
+- 440 rejected purchase events.
+- $28,788 in unvalidated event revenue.
+- 100% of rejected events on these dates had missing
+  transaction identifiers.
+
+These records were excluded from validated order revenue
+to prevent unreliable transaction counting and potential
+double-counting.
+
+The affected dates are November 1–10, 2020, and
+January 31, 2021.
+
+Revenue comparisons should account for these data
+coverage limitations.
+
+### Purchase Event Reconciliation
+
+| Classification | Events | Revenue (USD) |
+|---|---:|---:|
+| Validated orders | 4,436 | $306,678 |
+| Missing transaction IDs | 906 | $31,817 |
+| Duplicate transactions | 317 | $21,306 |
+| Conflicting revenue | 33 | $2,364 |
+| **Total** | **5,692** | **$362,165** |
+
+
 # Metric definitions and validation
 
 | Metric | Calculation | Result |
@@ -21,3 +55,18 @@ Month zero is the first observed month. Of 79,421 November visitors, 4,638 retur
 ## Checks
 
 Seven pipeline tests passed in the recorded run, covering event reconciliation, session grain, sequential funnel ordering, transaction grain, dimension integrity, purchase reconciliation and rejected transactions. The source workbook checksum matched the validation record. The December acquisition screenshot shows 2,115 purchase sessions, 2,299 orders and 1.59% conversion. Session and order counts measure different units.
+
+## Order-level reconciliation
+
+The net difference conceals offsetting amounts. Of 4,436 validated orders, 3,606 matched their line totals exactly. For the other 830 (18.71%), individual differences ranged from −$4 to +$4. The sum of absolute differences was $917. The data does not establish a cause. The product transform reports these checks for matched orders separately from order coverage.
+
+## Coverage and attribution
+
+The dashboard contains 92 session dates and 81 validated order dates. November 1–10 and January 31 account for 386 purchase sessions but no validated orders dated to those days. Session dates use the first observed session event. Order dates use the purchase event. Do not assume those sessions correspond one-to-one with excluded transactions. Audit missing IDs and validation status by event date before drawing conclusions.
+
+The product dimension combines ID, name, category and brand. The 6,326 keys with views and 934 keys with validated sales have no exact overlap. Only four distinct raw product IDs occur in both sets. Category paths such as `Home/Apparel/` and sale categories such as `Apparel` also differ. This limits product-level attribution. Review sales and activity as separate distributions. Do not join by name to claim SKU conversion. The 3.61% funnel requires strictly increasing timestamps in one session, without matching product identity. Events tied on timestamps cannot advance the funnel.
+
+The $55,487 difference between raw event revenue and validated revenue is a reconciliation adjustment. The sample does not establish actual financial losses or savings.
+
+The Power BI screenshot includes a pooled 52.68% matrix total. Use month-specific comparisons instead. For example, month-one retention across the two eligible cohorts is (4,638 + 2,515) / (79,421 + 99,664) = 3.99%. January has no month-one follow-up.
+
