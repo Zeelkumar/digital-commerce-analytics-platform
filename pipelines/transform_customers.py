@@ -3,7 +3,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-MODEL = Path("data/processed/model")
+ROOT = Path(__file__).resolve().parents[1]
+MODEL = ROOT / "data/processed/model"
 AS_OF_DATE = pd.Timestamp("2021-02-01")
 
 sessions = pd.read_csv(

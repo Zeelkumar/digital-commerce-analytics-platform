@@ -1,0 +1,30 @@
+name: Commerce checks
+on:
+  push:
+    branches: [main, 'improvements/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --require-hashes -r requirements.lock
+          python -m pip check
+      - name: Check Python and run offline tests
+        run: |
+          python -m compileall -q pipelines tests
+          python -m pytest -v tests/test_public_snapshot.py tests/test_pipeline_fixture.py

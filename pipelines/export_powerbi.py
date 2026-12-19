@@ -6,7 +6,8 @@ from openpyxl.cell import WriteOnlyCell
 from openpyxl.worksheet.table import Table, TableColumn
 from openpyxl.utils import get_column_letter
 
-MODEL = Path("data/processed/model")
+ROOT = Path(__file__).resolve().parents[1]
+MODEL = ROOT / "data/processed/model"
 OUTPUT = MODEL / "powerbi_semantic_model.xlsx"
 
 table_names = [
