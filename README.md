@@ -1,4 +1,9 @@
 # Digital Commerce Analytics
+
+[![View Live Dashboard](https://img.shields.io/badge/View_Live_Dashboard-6742B7?style=for-the-badge&logo=googleanalytics&logoColor=white)](https://zeelkumar.github.io/digital-commerce-analytics-platform/)
+
+Explore the interactive dashboard directly in your browser, including sales performance, conversion funnels, product analytics and customer retention.
+
 **Zeelkumar Patel** · BigQuery SQL · Python · pandas · Excel · Power BI · DAX
 
 Where do shoppers leave the purchase journey, and how much revenue comes from people who buy again? I analyzed 4,295,584 events from the Google Merchandise Store’s obfuscated GA4 sample, covering November 1, 2020 through January 31, 2021. All revenue figures are in USD.
