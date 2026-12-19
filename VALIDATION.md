@@ -1,3 +1,9 @@
+# Data Validation and Quality Assurance
+
+This document describes the validation methods, metric definitions,
+reconciliation results, automated tests and known limitations of
+the Digital Commerce Analytics Platform.
+
 ### Revenue Coverage Investigation
 
 The dataset contains 92 session dates, of which 81 have
