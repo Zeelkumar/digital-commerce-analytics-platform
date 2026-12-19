@@ -1,0 +1,42 @@
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Credentials
+.env
+.env.*
+!.env.example
+credentials.json
+*service-account*.json
+*.pem
+*.key
+
+# Data
+data/raw/
+data/processed/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+~$*.xlsx
+
+# Local project files and exports
+.pytest_cache/
+/data/
+/reports/
+/dashboard/
+/linkdin project/
+/untitled folder/
+/Commerce_Portfolio/
+/Digital_Commerce_Interactive_Dashboard.html
+*.pbix
+*.xlsx
+*.zip
+*.csv
+*.parquet
+*.log
+*.pfx

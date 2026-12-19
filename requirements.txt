@@ -1,0 +1,8 @@
+google-cloud-bigquery
+pandas
+numpy
+pyarrow
+db-dtypes
+python-dotenv
+openpyxl
+pytest
