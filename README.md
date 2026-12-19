@@ -1,60 +1,263 @@
-# Digital Commerce Analytics
+
+# Digital Commerce Analytics Platform
 
 [![View Live Dashboard](https://img.shields.io/badge/View_Live_Dashboard-6742B7?style=for-the-badge&logo=googleanalytics&logoColor=white)](https://zeelkumar.github.io/digital-commerce-analytics-platform/)
 
-[Open the interactive web dashboard](https://zeelkumar.github.io/digital-commerce-analytics-platform/) · [Run the project](RUNBOOK.md) · [Data quality notes](VALIDATION.md)
+[![Commerce checks](https://github.com/Zeelkumar/digital-commerce-analytics-platform/actions/workflows/commerce-tests.yml/badge.svg)](https://github.com/Zeelkumar/digital-commerce-analytics-platform/actions/workflows/commerce-tests.yml)
 
-The browser version uses a fixed, aggregated snapshot. The screenshots below show the separate Power BI report. Both use the same 92-day analysis window.
+[Live Dashboard](https://zeelkumar.github.io/digital-commerce-analytics-platform/) · [Project Runbook](RUNBOOK.md) · [Data Validation](VALIDATION.md) · [DAX Measures](MEASURES.md)
 
-**Zeelkumar Patel** · BigQuery SQL · Python · pandas · Excel · Power BI · DAX
+**Developed by Zeelkumar Patel**
 
-Where do shoppers leave the purchase journey, and how much revenue comes from people who buy again? I analyzed 4,295,584 events from the Google Merchandise Store’s obfuscated GA4 sample, covering November 1, 2020 through January 31, 2021. All revenue figures are in USD.
+BigQuery SQL · Python · pandas · Excel · Power BI · DAX · GitHub Actions
 
-![Power BI sales overview showing weekly revenue, device mix and monthly performance](assets/commerce/sales.webp)
+## Project Overview
 
-## Findings and decisions
+Where do shoppers leave the purchase journey, and how much revenue comes from returning buyers?
 
-**The largest drop occurred before adding to cart.** Of 77,020 sessions with a product view, 62,640 had no subsequent add-to-cart event. This is an ordered session funnel. A shopper may have added or purchased a different product. I would check event tracking and stock availability first, then test clearer size selection and a more visible cart button. The primary metric would be view-to-cart rate, with completed purchases per viewing session as a guardrail.
+This end-to-end e-commerce analytics project analyzes 4,295,584 events from the Google Merchandise Store's obfuscated GA4 sample dataset, covering November 1, 2020, through January 31, 2021.
 
-| Ordered step within one session | Sessions | Advanced from prior step |
+The project combines cloud-based SQL processing, Python data transformation, automated validation, dimensional data modeling and interactive business intelligence reporting.
+
+The live web dashboard uses a fixed, aggregated data snapshot. The Power BI screenshots show a separate report developed using the same analysis period.
+
+![Power BI Sales Overview](assets/commerce/sales.webp)
+
+## Project at a Glance
+
+| Metric | Result |
+|---|---:|
+| GA4 events analyzed | 4,295,584 |
+| Unique pseudonymous users | 270,154 |
+| Total sessions | 360,129 |
+| Validated orders | 4,436 |
+| Validated order revenue | $306,678 USD |
+| Average order value | $69.13 USD |
+| Session conversion rate | 1.35% |
+| Repeat buyer rate | 11.81% |
+| DAX measures | 40 |
+| Analysis period | 92 days |
+
+Session conversion measures sessions containing a purchase event, not validated orders. Repeat buyer rate describes buyers observed within the analysis window.
+
+## Business Findings and Recommendations
+
+### 1. Shopping Journey and Conversion
+
+The largest drop occurred between product views and adding products to the cart.
+
+Of 77,020 product-viewing sessions, 62,640 did not subsequently generate an add-to-cart event.
+
+| Ordered funnel stage | Sessions | Progression from previous stage |
 |---|---:|---:|
 | Viewed a product | 77,020 | — |
 | Added to cart | 14,380 | 18.67% |
 | Began checkout | 5,187 | 36.07% |
 | Purchased | 2,778 | 53.56% |
 
-**Repeat buyers accounted for a disproportionate share of sales.** Within the 92-day window, 436 of 3,692 buyers (11.81%) generated $75,759 (24.70% of validated revenue). I would test a follow-up offer against a holdout group and compare 30-day repurchase rates using equal observation windows.
+The overall ordered product-view-to-purchase completion rate was 3.61%.
 
-**December had the most validated revenue.** December produced $157,859 from 2,299 orders. Conversion fell from 1.59% in December to 0.94% in January. I would compare channel mix and returning visitors before attributing the change to the site. There were no validated orders for November 1–10 or January 31, even though those dates had purchase sessions. I would investigate order coverage before drawing seasonal conclusions.
+**Recommendation:** Investigate event tracking, product availability and product page usability. Test clearer product selection and more visible add-to-cart buttons.
 
-**How reliable are the revenue totals?** I kept validated orders and item sales separate. The net difference was only $79, but 830 orders differed at the item level. The absolute differences sum to $917. This is why I use order revenue for executive reporting and item revenue for product rankings.
+The primary evaluation metric would be the view-to-cart rate, with completed purchases per viewing session as a guardrail.
 
-## Explore the report
+This funnel measures ordered events within individual sessions and does not necessarily track the same product across every stage.
 
-| View | Question |
-|---|---|
-| [Shopping journey](assets/commerce/journey.webp) | Where do sessions leave the funnel? |
-| [Product performance](assets/commerce/products.webp) | Which items and categories generate revenue? |
-| [Customer retention](assets/commerce/retention.webp) | How many visitors return in later months? |
-| [Acquisition and geography](assets/commerce/acquisition.webp) | How do first-user acquisition media compare across devices? |
-| [December filter example](assets/commerce/december.webp) | How do traffic, sales and conversion change for a single month? |
+![Shopping Journey Dashboard](assets/commerce/journey.webp)
 
-## Data flow
+### 2. Customer Retention and Repeat Purchases
+
+Within the 92-day analysis window:
+
+- 3,692 purchasing customers
+- 436 repeat buyers
+- 11.81% repeat buyer rate
+- $75,759 in revenue generated by repeat buyers
+- 24.70% of validated revenue generated by repeat buyers
+
+**Recommendation:** Evaluate targeted retention campaigns against a holdout group, using consistent 30-day observation windows to measure repeat purchases.
+
+![Customer Retention Dashboard](assets/commerce/retention.webp)
+
+### 3. Revenue and Monthly Performance
+
+December generated the highest validated revenue during the observed period:
+
+- Validated revenue: $157,859 USD
+- Validated orders: 2,299
+- December session conversion: 1.59%
+- January session conversion: 0.94%
+
+**Recommendation:** Compare acquisition channels, returning visitors and product availability before attributing conversion changes to website performance.
+
+No validated orders were recorded for November 1–10 or January 31, despite purchase events being present. Revenue coverage limitations should therefore be considered when interpreting monthly trends.
+
+### 4. Revenue Reconciliation and Data Quality
+
+| Metric | Result |
+|---|---:|
+| Raw purchase event revenue | $362,165 |
+| Validated order revenue | $306,678 |
+| Matched item revenue | $306,599 |
+| Net reconciliation difference | $79 |
+| Orders with item-level differences | 830 |
+| Absolute reconciliation differences | $917 |
+
+The project separates validated order revenue from item-level revenue to preserve the correct analytical grain.
+
+Executive reporting uses validated order revenue, while product performance reporting uses item-level revenue.
+
+The difference between raw and validated revenue represents a data-quality adjustment, not lost business revenue.
+
+## Dashboard Previews
+
+### Product Performance
+
+![Product Performance](assets/commerce/products.webp)
+
+Analyze product sales, category performance and revenue contribution.
+
+### Acquisition and Geography
+
+![Acquisition and Geography](assets/commerce/acquisition.webp)
+
+Compare first-user acquisition channels, geographic segments, device performance and conversion.
+
+### Monthly Performance
+
+![December Performance](assets/commerce/december.webp)
+
+Explore monthly sales, purchase activity and conversion using interactive date filters.
+
+## Data Architecture
 
 ```mermaid
 flowchart LR
-  A[GA4 public sample] --> B[BigQuery SQL]
-  B --> C[Python and pandas]
-  C --> D[Quality checks]
-  D --> E[Excel reporting]
-  D --> F[11 model tables]
-  F --> G[Power BI and DAX]
+    A[GA4 Public Dataset] --> B[Google BigQuery SQL]
+    B --> C[Python and pandas]
+    C --> D[Data Quality Validation]
+    D --> E[Excel Reporting]
+    D --> F[Analytical Model Tables]
+    F --> G[Power BI and DAX]
+    D --> H[Aggregated Snapshot]
+    H --> I[Interactive Web Dashboard]
 ```
 
-The model separates sessions, orders, purchase items and product activity. Five dimensions describe date, device, geography, first-user acquisition and product. Two snapshot tables support customer segments and retention. A separate stage table controls funnel order.
+The analytical model separates sessions, orders, purchase items and product activity.
 
-[Review all 40 DAX measures](MEASURES.md) · [Metric definitions and validation](VALIDATION.md)
+Supporting dimensions describe:
 
-## Source and scope
+- Date
+- Device
+- Geography
+- First-user acquisition
+- Product
 
-[Google’s GA4 sample documentation](https://developers.google.com/analytics/bigquery/web-ecommerce-demo-dataset) · BigQuery source table pattern — `bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*`, with table suffixes from `20201101` through `20210131`. The source is obfuscated. One person can appear under multiple pseudonymous identifiers. Findings describe this sample and period. The screenshots preserve the report views without distributing the underlying workbook.
+Additional tables support customer segmentation, retention analysis and ordered funnel stages.
+
+This design prevents metrics calculated at different levels of detail from being combined incorrectly.
+
+## Technical Implementation
+
+| Area | Technology and Approach |
+|---|---|
+| Data source | Google Analytics 4 public e-commerce dataset |
+| Cloud data processing | Google BigQuery |
+| Data querying | SQL, CTEs, aggregations and analytical queries |
+| Data transformation | Python and pandas |
+| Data modeling | Fact tables, dimensions and analytical snapshots |
+| Business intelligence | Power BI and DAX |
+| Reporting | Excel and interactive dashboards |
+| Data validation | Transaction reconciliation and integrity checks |
+| Automated testing | pytest |
+| Continuous integration | GitHub Actions |
+| Web deployment | GitHub Pages |
+
+## Data Validation and Quality Assurance
+
+The project includes validation procedures covering:
+
+- Missing transaction identifiers
+- Duplicate transactions
+- Conflicting revenue values
+- Session-level data consistency
+- Ordered funnel progression
+- Transaction-level reconciliation
+- Dimensional data integrity
+- Source and reporting coverage
+- Revenue reconciliation between orders and items
+
+Detailed findings, validation methods and known limitations are documented in [VALIDATION.md](VALIDATION.md).
+
+## Automated Testing and CI
+
+The repository includes a GitHub Actions workflow for automated offline testing.
+
+The validation suite checks:
+
+- Event reconciliation
+- Session grain
+- Sequential funnel ordering
+- Transaction grain
+- Dimension integrity
+- Purchase reconciliation
+- Rejected transactions
+
+[View GitHub Actions](https://github.com/Zeelkumar/digital-commerce-analytics-platform/actions)
+
+## Skills Demonstrated
+
+- Advanced SQL and BigQuery
+- Exploratory data analysis
+- E-commerce and customer analytics
+- Conversion funnel analysis
+- Revenue reconciliation
+- Data transformation using Python
+- Dimensional data modeling
+- Power BI dashboard development
+- DAX calculations and KPI reporting
+- Customer segmentation and retention analysis
+- Automated data validation and testing
+- Business recommendations based on analytical findings
+
+## Project Documentation
+
+| Document | Purpose |
+|---|---|
+| [RUNBOOK.md](RUNBOOK.md) | Installation, execution and project reproduction |
+| [VALIDATION.md](VALIDATION.md) | Data quality checks, reconciliation and limitations |
+| [MEASURES.md](MEASURES.md) | Documentation of 40 DAX measures |
+| [Live Dashboard](https://zeelkumar.github.io/digital-commerce-analytics-platform/) | Interactive browser-based report |
+
+## Data Source and Limitations
+
+**Source:** [Google Analytics 4 E-commerce Sample Dataset](https://developers.google.com/analytics/bigquery/web-ecommerce-demo-dataset)
+
+**BigQuery dataset:**
+
+```text
+bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*
+```
+
+**Analysis period:** November 1, 2020 – January 31, 2021.
+
+The source dataset is obfuscated and represents a historical sample. Individual users may appear under multiple pseudonymous identifiers.
+
+Revenue reporting excludes records that do not satisfy transaction validation requirements. Customer retention measures are limited by the 92-day observation window.
+
+The findings should not be interpreted as current business performance or evidence of causal relationships.
+
+Power BI screenshots are provided without distributing the underlying workbook. The live browser-based dashboard uses an aggregated snapshot.
+
+## Author
+
+**Zeelkumar Patel**
+
+Computer Engineering | Master of Data Analytics
+
+- [GitHub Portfolio](https://github.com/Zeelkumar)
+- [LinkedIn](https://www.linkedin.com/in/zeelkumar-patel-zp11113138/)
+
+---
+
+Developed as an independent portfolio project demonstrating business intelligence, cloud analytics, data engineering and analytical problem-solving.
